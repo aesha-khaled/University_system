@@ -581,106 +581,126 @@ double readGpa(string prompt) {
     }
 }
 
-void inputData() {
-    cout << "===== PREREQUISITES =====\n";
-    int P = readInt("Number of prerequisite pairs (0 if none): ", 0);
+void addCourseInput() {
+    cout << "\n===== ADD A COURSE =====\n";
+    string cid = readWord("  Course ID: ");
+    Course* c = getCourse(cid);
+    int P = readInt("  Number of prerequisites for it (0 if none): ", 0);
     for (int i = 1; i <= P; i++) {
-        cout << "Pair " << i << ":\n";
-        string u = readWord("  Prerequisite course ID: ");
-        string v = readWord("  Course that requires it: ");
-        addPrereq(getCourse(v), getCourse(u));
+        cout << "    Prerequisite " << i;
+        string pre = readWord(" course ID: ");
+        addPrereq(c, getCourse(pre));
     }
+    cout << "  Course " << cid << " added.\n";
+}
 
-    cout << "\n===== SECTIONS =====\n";
-    int CS = readInt("Number of sections: ", 0);
-    for (int i = 1; i <= CS; i++) {
-        cout << "Section " << i << ":\n";
-        string id = readWord("  Section ID: ");
-        while (findSection(id) != nullptr && !cin.eof()) {
-            cout << "  This section ID already exists.\n";
-            id = readWord("  Section ID: ");
-        }
-        string cid = readWord("  Course ID: ");
-        int cap = readInt("  Capacity (seats): ", 1);
-        int st = readInt("  Start time (number): ", 0);
-        int en = readInt("  End time (number, after start): ", st + 1);
-        addNewSection(id, getCourse(cid), cap, st, en);
+void addSectionInput() {
+    cout << "\n===== ADD A SECTION =====\n";
+    string id = readWord("  Section ID: ");
+    while (findSection(id) != nullptr && !cin.eof()) {
+        cout << "  This section ID already exists.\n";
+        id = readWord("  Section ID: ");
     }
+    string cid = readWord("  Course ID: ");
+    int cap = readInt("  Capacity (seats): ", 1);
+    int st = readInt("  Start time (number): ", 0);
+    int en = readInt("  End time (number, after start): ", st + 1);
+    addNewSection(id, getCourse(cid), cap, st, en);
+    cout << "  Section " << id << " added.\n";
+}
 
-    cout << "\n===== STUDENTS =====\n";
-    int S = readInt("Number of students: ", 0);
-    Student* lastStudent = nullptr;
-    for (int i = 1; i <= S; i++) {
-        cout << "Student " << i << ":\n";
-        string id = readWord("  Student ID: ");
-        while (findStudent(id) != nullptr && !cin.eof()) {
-            cout << "  This student ID already exists.\n";
-            id = readWord("  Student ID: ");
-        }
-        string level = readWord("  Level (Senior/Junior/Sophomore/Freshman): ");
-        while (levelRank(level) == 0 && !cin.eof()) {
-            cout << "  Level must be Senior, Junior, Sophomore or Freshman.\n";
-            level = readWord("  Level (Senior/Junior/Sophomore/Freshman): ");
-        }
-        Student* s = new Student;
-        s->sid = id;
-        s->rank = levelRank(level);
-        if (s->rank == 0) s->rank = 1;
-        s->level = levelName(s->rank);
-        s->gpa = readGpa("  GPA (0 - 4): ");
-        s->maxCredits = readInt("  Maximum credit limit: ", 1);
-        s->credits = 0;
-        s->completed = nullptr;
-        s->schedule = nullptr;
-        s->next = nullptr;
-        int k = readInt("  Number of completed courses (0 if none): ", 0);
-        for (int j = 1; j <= k; j++) {
-            cout << "    Completed course " << j;
-            string cid = readWord(" ID: ");
-            addCompleted(s, cid);
-            getCourse(cid);
-        }
-        if (lastStudent == nullptr) students = s;
-        else lastStudent->next = s;
-        lastStudent = s;
+void addStudentInput() {
+    cout << "\n===== ADD A STUDENT =====\n";
+    string id = readWord("  Student ID: ");
+    while (findStudent(id) != nullptr && !cin.eof()) {
+        cout << "  This student ID already exists.\n";
+        id = readWord("  Student ID: ");
     }
+    string level = readWord("  Level (Senior/Junior/Sophomore/Freshman): ");
+    while (levelRank(level) == 0 && !cin.eof()) {
+        cout << "  Level must be Senior, Junior, Sophomore or Freshman.\n";
+        level = readWord("  Level (Senior/Junior/Sophomore/Freshman): ");
+    }
+    Student* s = new Student;
+    s->sid = id;
+    s->rank = levelRank(level);
+    if (s->rank == 0) s->rank = 1;
+    s->level = levelName(s->rank);
+    s->gpa = readGpa("  GPA (0 - 4): ");
+    s->maxCredits = readInt("  Maximum credit limit: ", 1);
+    s->credits = 0;
+    s->completed = nullptr;
+    s->schedule = nullptr;
+    s->next = nullptr;
+    int k = readInt("  Number of completed courses (0 if none): ", 0);
+    for (int j = 1; j <= k; j++) {
+        cout << "    Completed course " << j;
+        string cid = readWord(" ID: ");
+        addCompleted(s, cid);
+        getCourse(cid);
+    }
+    if (students == nullptr) students = s;
+    else {
+        Student* p = students;
+        while (p->next != nullptr) p = p->next;
+        p->next = s;
+    }
+    cout << "  Student " << id << " added.\n";
+}
 
-    cout << "\n===== EVENTS =====\n";
+void addEventInput() {
+    cout << "\n===== ADD AN EVENT =====\n";
     cout << "Event types:  E = enroll   D = drop   O = open section   X = close section   S = swap\n";
-    int M = readInt("Number of events: ", 0);
-    for (int i = 1; i <= M; i++) {
-        cout << "Event " << i << ":\n";
-        string code = readWord("  Type (E / D / O / X / S): ");
-        while (!(code == "E" || code == "e" || code == "D" || code == "d" ||
-                 code == "O" || code == "o" || code == "X" || code == "x" ||
-                 code == "S" || code == "s") && !cin.eof()) {
-            cout << "  Type must be E, D, O, X or S.\n";
-            code = readWord("  Type (E / D / O / X / S): ");
-        }
-        int ts = readInt("  Timestep (1 or more): ", 1);
-        Event* e = nullptr;
-        if (code == "E" || code == "e" || code == "D" || code == "d") {
-            if (code == "E" || code == "e") e = makeEvent('E', ts);
-            else e = makeEvent('D', ts);
-            e->a = readWord("  Student ID: ");
-            e->b = readWord("  Section ID: ");
-        } else if (code == "O" || code == "o") {
-            e = makeEvent('O', ts);
-            e->a = readWord("  New section ID: ");
-            e->b = readWord("  Course ID: ");
-            e->cap = readInt("  Capacity (seats): ", 1);
-            e->start = readInt("  Start time (number): ", 0);
-            e->end = readInt("  End time (number, after start): ", e->start + 1);
-        } else if (code == "X" || code == "x") {
-            e = makeEvent('X', ts);
-            e->a = readWord("  Section ID to close: ");
-        } else {
-            e = makeEvent('S', ts);
-            e->a = readWord("  Student ID: ");
-            e->b = readWord("  Swap FROM section ID: ");
-            e->c = readWord("  Swap TO section ID: ");
-        }
-        enqueueEvent(e);
+    string code = readWord("  Type (E / D / O / X / S): ");
+    while (!(code == "E" || code == "e" || code == "D" || code == "d" ||
+             code == "O" || code == "o" || code == "X" || code == "x" ||
+             code == "S" || code == "s") && !cin.eof()) {
+        cout << "  Type must be E, D, O, X or S.\n";
+        code = readWord("  Type (E / D / O / X / S): ");
+    }
+    int ts = readInt("  Timestep (1 or more): ", 1);
+    Event* e = nullptr;
+    if (code == "E" || code == "e" || code == "D" || code == "d") {
+        if (code == "E" || code == "e") e = makeEvent('E', ts);
+        else e = makeEvent('D', ts);
+        e->a = readWord("  Student ID: ");
+        e->b = readWord("  Section ID: ");
+    } else if (code == "O" || code == "o") {
+        e = makeEvent('O', ts);
+        e->a = readWord("  New section ID: ");
+        e->b = readWord("  Course ID: ");
+        e->cap = readInt("  Capacity (seats): ", 1);
+        e->start = readInt("  Start time (number): ", 0);
+        e->end = readInt("  End time (number, after start): ", e->start + 1);
+    } else if (code == "X" || code == "x") {
+        e = makeEvent('X', ts);
+        e->a = readWord("  Section ID to close: ");
+    } else {
+        e = makeEvent('S', ts);
+        e->a = readWord("  Student ID: ");
+        e->b = readWord("  Swap FROM section ID: ");
+        e->c = readWord("  Swap TO section ID: ");
+    }
+    enqueueEvent(e);
+    cout << "  Event added.\n";
+}
+
+void inputData() {
+    int choice = -1;
+    while (choice != 0) {
+        cout << "\n===== WHAT DO YOU WANT TO DO? =====\n";
+        cout << "1) Add a course (with its prerequisites)\n";
+        cout << "2) Add a section\n";
+        cout << "3) Add a student\n";
+        cout << "4) Add an event\n";
+        cout << "0) Finish entering data and start the simulation\n";
+        choice = readInt("Choice: ", 0);
+        if (cin.eof()) return;
+        if (choice == 1) addCourseInput();
+        else if (choice == 2) addSectionInput();
+        else if (choice == 3) addStudentInput();
+        else if (choice == 4) addEventInput();
+        else if (choice != 0) cout << "  Please choose a number from 0 to 4.\n";
     }
 }
 
