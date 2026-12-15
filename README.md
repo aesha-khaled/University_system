@@ -10,16 +10,19 @@ A console discrete-event simulation (CS 201 project). It processes enroll, drop,
 | `README.md` | This file |
 
 
-
 ## How to use
 
-The program asks for everything in this order:
+The program shows a menu. Choose what you want to add, as many times as you like, in any order:
 
-1. **Prerequisites**: number of pairs, then for each pair the prerequisite course and the course that requires it.
-2. **Sections**: number of sections, then for each: section ID, course ID, capacity, start time, end time (numbers; end must be after start).
-3. **Students**: number of students, then for each: student ID, level (Senior / Junior / Sophomore / Freshman), GPA (0 to 4), maximum credit limit, and the completed courses.
-4. **Events**: number of events, then for each: type, timestep (1 or more) and its details.
-5. **Output file name**: where the results will be saved (for example `output.txt`).
+| Choice | What it does | Details asked |
+| --- | --- | --- |
+| `1` | Add a course | course ID, then its prerequisite courses |
+| `2` | Add a section | section ID, course ID, capacity, start time, end time (end must be after start) |
+| `3` | Add a student | student ID, level (Senior / Junior / Sophomore / Freshman), GPA (0 to 4), maximum credit limit, completed courses |
+| `4` | Add an event | type, timestep (1 or more) and the event details (see below) |
+| `0` | Finish and start the simulation | none |
+
+After you choose `0`, the program asks for the **output file name** where the results will be saved (for example `output.txt`).
 
 Invalid entries (wrong type, duplicate ID, out-of-range number) are rejected and asked again.
 
