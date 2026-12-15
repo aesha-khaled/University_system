@@ -9,14 +9,6 @@ A console discrete-event simulation (CS 201 project). It processes enroll, drop,
 | `UniversitySystem.cpp` | The whole program (single file) |
 | `README.md` | This file |
 
-## Build and run
-
-```
-g++ -o enrollment enrollment_system.cpp
-./enrollment
-```
-
-On Windows: `enrollment.exe`.
 
 ## How to use
 
