@@ -6,7 +6,7 @@ A console discrete-event simulation (CS 201 project). It processes enroll, drop,
 
 | File | Purpose |
 | --- | --- |
-| `enrollment_system.cpp` | The whole program (single file) |
+| `UniversitySystem.cpp` | The whole program (single file) |
 | `README.md` | This file |
 
 ## Build and run
