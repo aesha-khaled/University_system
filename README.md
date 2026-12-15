@@ -10,6 +10,7 @@ A console discrete-event simulation (CS 201 project). It processes enroll, drop,
 | `README.md` | This file |
 
 
+
 ## How to use
 
 The program asks for everything in this order:
